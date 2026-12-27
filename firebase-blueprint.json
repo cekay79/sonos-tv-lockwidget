@@ -1,0 +1,54 @@
+{
+  "projectId": "cekay-322611",
+  "firestoreDatabaseId": "sonos-tv-lockwidget-db",
+  "location": "europe-west1",
+  "entities": {
+    "UserDevice": {
+      "collection": "users/{userId}",
+      "description": "Registered smartphone device metadata for the signed-in owner.",
+      "fields": {
+        "uid": "string (1..128, required, immutable, == userId)",
+        "displayName": "string (1..100, required)",
+        "deviceModel": "string (1..120, required)",
+        "appVersion": "string (1..32, required)",
+        "updatedAt": "timestamp (required)"
+      }
+    },
+    "DebugLog": {
+      "collection": "users/{userId}/debug_logs/{logId}",
+      "description": "Immutable smartphone telemetry and crash logs synced for remote Antigravity diagnostics.",
+      "fields": {
+        "ownerId": "string (1..128, required, immutable, == userId)",
+        "level": "string (INFO|WARN|ERROR|CRASH, required, immutable)",
+        "tag": "string (1..64, required, immutable)",
+        "message": "string (1..4000, required, immutable)",
+        "stackTrace": "string (0..16000, optional, immutable)",
+        "appVersion": "string (1..32, required, immutable)",
+        "versionCode": "int (1..1000000, required, immutable)",
+        "deviceModel": "string (1..120, required, immutable)",
+        "androidSdk": "int (21..100, required, immutable)",
+        "createdAt": "timestamp (required, immutable)"
+      }
+    },
+    "SonosProfile": {
+      "collection": "users/{userId}/sonos_profiles/{profileId}",
+      "description": "Owner-private backup of selected Sonos TV soundbar, step sizes, volume cap, and presets.",
+      "fields": {
+        "ownerId": "string (1..128, required, immutable, == userId)",
+        "roomName": "string (1..80, required)",
+        "speakerIp": "string (7..64, required)",
+        "speakerUuid": "string (0..80, required)",
+        "modelName": "string (0..100, required)",
+        "stepSmall": "int (1..15, required)",
+        "stepLarge": "int (2..25, required)",
+        "maxVolumeLimit": "int (10..100, required)",
+        "useGroupVolume": "bool (required)",
+        "preset1": "int (0..100, required)",
+        "preset2": "int (0..100, required)",
+        "preset3": "int (0..100, required)",
+        "preset4": "int (0..100, required)",
+        "updatedAt": "timestamp (required)"
+      }
+    }
+  }
+}

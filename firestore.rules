@@ -1,0 +1,143 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// 1. Collection users (ID: {userId} == request.auth.uid, size 1..128) -> fields:
+//    uid: string (required, immutable, == userId, size 1..128),
+//    displayName: string (required, size 1..100),
+//    deviceModel: string (required, size 1..120),
+//    appVersion: string (required, size 1..32),
+//    updatedAt: timestamp (required)
+// 2. Subcollection users/{userId}/debug_logs (ID: {logId}, size 1..128) -> fields:
+//    ownerId: string (required, immutable, == userId, size 1..128),
+//    level: string (required, immutable, in ['INFO', 'WARN', 'ERROR', 'CRASH']),
+//    tag: string (required, immutable, size 1..64),
+//    message: string (required, immutable, size 1..4000),
+//    stackTrace: string (optional, immutable, size 0..16000),
+//    appVersion: string (required, immutable, size 1..32),
+//    versionCode: int (required, immutable, 1..1000000),
+//    deviceModel: string (required, immutable, size 1..120),
+//    androidSdk: int (required, immutable, 21..100),
+//    createdAt: timestamp (required, immutable)
+// 3. Subcollection users/{userId}/sonos_profiles (ID: {profileId}, size 1..64) -> fields:
+//    ownerId: string (required, immutable, == userId, size 1..128),
+//    roomName: string (required, size 1..80),
+//    speakerIp: string (required, size 7..64),
+//    speakerUuid: string (required, size 0..80),
+//    modelName: string (required, size 0..100),
+//    stepSmall: int (required, 1..15),
+//    stepLarge: int (required, 2..25),
+//    maxVolumeLimit: int (required, 10..100),
+//    useGroupVolume: bool (required),
+//    preset1: int (required, 0..100),
+//    preset2: int (required, 0..100),
+//    preset3: int (required, 0..100),
+//    preset4: int (required, 0..100),
+//    updatedAt: timestamp (required)
+//
+// Access Matrix:
+// - users/{userId} -> get: owner; list: denied; create: owner (uid == userId); update: owner (uid immutable); delete: owner
+// - users/{userId}/debug_logs/{logId} -> get/list: owner; create: owner (ownerId == userId); update: denied; delete: owner
+// - users/{userId}/sonos_profiles/{profileId} -> get/list: owner; create: owner (ownerId == userId); update: owner (ownerId immutable); delete: owner
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidUserDevice(data) {
+      return hasRequiredFields(['uid', 'displayName', 'deviceModel', 'appVersion', 'updatedAt'])
+        && hasOnlyAllowedFields(['uid', 'displayName', 'deviceModel', 'appVersion', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 120
+        && data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 32
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDebugLog(data) {
+      return hasRequiredFields(['ownerId', 'level', 'tag', 'message', 'appVersion', 'versionCode', 'deviceModel', 'androidSdk', 'createdAt'])
+        && hasOnlyAllowedFields(['ownerId', 'level', 'tag', 'message', 'stackTrace', 'appVersion', 'versionCode', 'deviceModel', 'androidSdk', 'createdAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.level is string && data.level in ['INFO', 'WARN', 'ERROR', 'CRASH']
+        && data.tag is string && data.tag.size() >= 1 && data.tag.size() <= 64
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 4000
+        && (!('stackTrace' in data) || (data.stackTrace is string && data.stackTrace.size() <= 16000))
+        && data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 32
+        && data.versionCode is int && data.versionCode >= 1 && data.versionCode <= 1000000
+        && data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 120
+        && data.androidSdk is int && data.androidSdk >= 21 && data.androidSdk <= 100
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSonosProfile(data) {
+      return hasRequiredFields([
+          'ownerId', 'roomName', 'speakerIp', 'speakerUuid', 'modelName',
+          'stepSmall', 'stepLarge', 'maxVolumeLimit', 'useGroupVolume',
+          'preset1', 'preset2', 'preset3', 'preset4', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'ownerId', 'roomName', 'speakerIp', 'speakerUuid', 'modelName',
+          'stepSmall', 'stepLarge', 'maxVolumeLimit', 'useGroupVolume',
+          'preset1', 'preset2', 'preset3', 'preset4', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.roomName is string && data.roomName.size() >= 1 && data.roomName.size() <= 80
+        && data.speakerIp is string && data.speakerIp.size() >= 7 && data.speakerIp.size() <= 64
+        && data.speakerUuid is string && data.speakerUuid.size() <= 80
+        && data.modelName is string && data.modelName.size() <= 100
+        && data.stepSmall is int && data.stepSmall >= 1 && data.stepSmall <= 15
+        && data.stepLarge is int && data.stepLarge >= 2 && data.stepLarge <= 25
+        && data.maxVolumeLimit is int && data.maxVolumeLimit >= 10 && data.maxVolumeLimit <= 100
+        && data.useGroupVolume is bool
+        && data.preset1 is int && data.preset1 >= 0 && data.preset1 <= 100
+        && data.preset2 is int && data.preset2 >= 0 && data.preset2 <= 100
+        && data.preset3 is int && data.preset3 >= 0 && data.preset3 <= 100
+        && data.preset4 is int && data.preset4 >= 0 && data.preset4 <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && userId.size() >= 1 && userId.size() <= 128
+        && request.resource.data.uid == userId && isValidUserDevice(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserDevice(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid']);
+      allow delete: if isOwner(userId);
+
+      match /debug_logs/{logId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && logId.size() >= 1 && logId.size() <= 128
+          && request.resource.data.ownerId == userId && isValidDebugLog(request.resource.data);
+        allow update: if false;
+        allow delete: if isOwner(userId);
+      }
+
+      match /sonos_profiles/{profileId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && profileId.size() >= 1 && profileId.size() <= 64
+          && request.resource.data.ownerId == userId && isValidSonosProfile(request.resource.data);
+        allow update: if isOwner(userId) && isValidSonosProfile(request.resource.data)
+          && areImmutableFieldsUnchanged(['ownerId']);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

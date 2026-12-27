@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Local LAN Sonos UPnP HTTP (port 1400) + UDP SSDP Multicast (239.255.255.250:1900) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+
+    <!-- Lock Screen Live Control Bar, MediaSession Hardware Volume Service, Reboot Restore & Haptics -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- 1-Tap In-App OTA Updates from GitHub branch `ota` -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application
+        android:name=".SonosWidgetApp"
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SonosTV"
+        android:usesCleartextTraffic="true">
+
+        <!-- Samsung One UI Lock Screen & AOD Widget interaction flag -->
+        <meta-data
+            android:name="SamsungBasicInteraction"
+            android:value="SEP10" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.SonosTV">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Zero-Unlock Floating Lock Screen Sonos TV Slider & EQ Sheet -->
+        <activity
+            android:name=".widget.LockScreenOverlayActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.SonosTV.LockOverlay" />
+
+        <!-- 1. Full Lock Screen (Android 16 / LockStar / Tablet) & Home Screen Widget (4x2 resizable) -->
+        <receiver
+            android:name=".widget.SonosVolumeWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_full_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sonos_full_widget_info" />
+        </receiver>
+
+        <!-- 2. Compact Lock Screen & Samsung One UI AOD Pill Widget (2x1 / Tiny) -->
+        <receiver
+            android:name=".widget.SonosCompactLockWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_compact_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sonos_compact_widget_info" />
+        </receiver>
+
+        <!-- Zero-Unlock Broadcast Action Router + Reboot / OTA Refresh -->
+        <receiver
+            android:name=".widget.SonosActionReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="de.cekay.sonostvwidget.ACTION_VOL_DOWN_LARGE" />
+                <action android:name="de.cekay.sonostvwidget.ACTION_VOL_DOWN_SMALL" />
+                <action android:name="de.cekay.sonostvwidget.ACTION_VOL_UP_SMALL" />
+                <action android:name="de.cekay.sonostvwidget.ACTION_VOL_UP_LARGE" />
+                <action android:name="de.cekay.sonostvwidget.ACTION_TOGGLE_MUTE" />
+                <action android:name="de.cekay.sonostvwidget.ACTION_TOGGLE_NIGHT" />
+                <action android:name="de.cekay.sonostvwidget.ACTION_TOGGLE_SPEECH" />
+                <action android:name="de.cekay.sonostvwidget.ACTION_REFRESH" />
+                <action android:name="de.cekay.sonostvwidget.ACTION_LOCK_NOTIF_DISMISSED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Optional Lock Screen Media / Samsung Now Bar & Hardware Volume Buttons Service -->
+        <service
+            android:name=".widget.SonosMediaVolumeService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Lock Screen Quick Settings Tile -->
+        <service
+            android:name=".widget.SonosVolumeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tv_speaker"
+            android:label="@string/tile_sonos_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

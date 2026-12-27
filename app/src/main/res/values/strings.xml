@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Sonos TV</string>
+    <string name="widget_full_label">Sonos TV Sperrbildschirm-Regler</string>
+    <string name="widget_full_description">Direkte Sonos-TV-Lautstärke (-5, -, Stumm, +, +5 &amp; Slider) für Sperrbildschirm und Startbildschirm.</string>
+    <string name="widget_compact_label">Sonos TV Kompakt (Lock / AOD)</string>
+    <string name="widget_compact_description">Kompaktes Sperrbildschirm- &amp; One-UI-Widget mit direkten -/+ Tasten und Sofort-Slider ohne Entsperren.</string>
+    <string name="tile_sonos_label">Sonos TV</string>
+</resources>

@@ -1,0 +1,20 @@
+# Gradle & build outputs
+.gradle/
+build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local SDK, Firebase client configs & private signing keys (NEVER commit to Git)
+local.properties
+app/google-services.json
+firebase-applet-config.json
+keystore/
+*.jks
+*.keystore
+
+# IDE files
+.idea/
+*.iml
+.DS_Store

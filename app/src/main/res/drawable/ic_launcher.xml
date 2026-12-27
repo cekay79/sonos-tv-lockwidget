@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#111622"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#1D2538"
+        android:pathData="M22,24h64a6,6 0,0 1,6 6v34a6,6 0,0 1,-6 6h-64a6,6 0,0 1,-6 -6v-34a6,6 0,0 1,6 -6z" />
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="3.5"
+        android:fillColor="#00000000"
+        android:pathData="M24,26h60a4,4 0,0 1,4 4v30a4,4 0,0 1,-4 4h-60a4,4 0,0 1,-4 -4v-30a4,4 0,0 1,4 -4z" />
+    <!-- Soundbar below TV -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M20,76h68a5,5 0,0 1,5 5v2a5,5 0,0 1,-5 5h-68a5,5 0,0 1,-5 -5v-2a5,5 0,0 1,5 -5z" />
+    <!-- Volume wave inside TV -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,41v10h7l9,8v-26l-9,8h-7z" />
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M64,40c3.5,3.2 3.5,8.8 0,12M70,35c6.5,6 6.5,16 0,22" />
+</vector>
