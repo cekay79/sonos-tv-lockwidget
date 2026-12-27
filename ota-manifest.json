@@ -1,0 +1,10 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "title": "Build #1 (v1.0.0)",
+  "notes": "Build #1 (v1.0.0): Sonos TV Lock Screen Widgets (4x2 & 2x1 One UI/AOD), universelle Sperrbildschirm-Steuerleiste, Hardware-Lautstärketasten (MediaSession/Now Bar), Quick-Settings-Kachel, Sofort-Overlay, Nachtmodus & Sprachverbesserung",
+  "apkFileName": "sonos-tv-lockwidget.apk",
+  "apkSizeBytes": 2580885,
+  "apkDownloadUrl": "https://github.com/cekay79/sonos-tv-lockwidget/raw/ota/sonos-tv-lockwidget.apk",
+  "publishedAt": "2026-12-27T10:07:52Z"
+}
